@@ -61,6 +61,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_clusters : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_clusters : (
         v.client_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.client_id)))
       )
     ])
@@ -77,11 +85,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_clusters : (
+        v.identity == null || (contains(["SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_clusters : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
