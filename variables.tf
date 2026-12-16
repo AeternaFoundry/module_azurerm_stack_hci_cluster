@@ -80,6 +80,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_clusters : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_clusters : (
         v.client_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.client_id)))
       )
     ])
@@ -96,10 +104,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_clusters : (
+        v.automanage_configuration_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.automanage_configuration_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_clusters : (
         v.identity == null || (contains(["SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: SystemAssigned"
+    error_message = "must be one of: \"SystemAssigned\""
   }
   validation {
     condition = alltrue([
@@ -109,6 +125,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
